@@ -1,0 +1,43 @@
+<div class="page-header">
+  <div>
+    <h1>Üye Yönetimi</h1>
+    <p class="page-subtitle">Sistemde kayıtlı üyeleri, yöneticileri ve aktif ödünç istatistiklerini görüntüleyin.</p>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Ad Soyad</th>
+        <th>Kullanıcı Adı</th>
+        <th>E-posta</th>
+        <th>Rol</th>
+        <th>Aktif Ödünç</th>
+        <th>Bekleyen Talep</th>
+        <th>Toplam İşlem</th>
+        <th>Kayıt Tarihi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+        <tr>
+          <td><strong>{{ u['full_name'] }}</strong></td>
+          <td><code>{{ u['username'] }}</code></td>
+          <td>{{ u['email'] }}</td>
+          <td>
+            {% if u['role'] == 'admin' %}
+              <span class="badge badge-warning">Admin</span>
+            {% else %}
+              <span class="badge badge-info">Üye</span>
+            {% endif %}
+          </td>
+          <td>{{ u['active_loans'] }}</td>
+          <td>{{ u['pending_requests'] }}</td>
+          <td>{{ u['total_loans'] }}</td>
+          <td style="font-size:0.82rem; color:var(--text-muted);">{{ u['created_at'] }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

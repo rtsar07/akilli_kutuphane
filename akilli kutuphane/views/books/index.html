@@ -1,0 +1,136 @@
+<div class="page-header">
+  <div>
+    <h1>Akıllı Kitap Kataloğu</h1>
+    <p class="page-subtitle">
+      Kitapları akıllı arama ile keşfedin, müsaitlik ve raf bilgilerini görün, yönetici onaylı ödünç talebi oluşturun.
+    </p>
+  </div>
+  {% if current_user and current_user['role'] == 'admin' %}
+    <a href="/admin/books/new" class="btn btn-primary">+ Yeni Kitap Ekle</a>
+  {% endif %}
+</div>
+
+<section class="search-panel">
+  <form method="get" action="/" class="search-form">
+    <input
+      type="text"
+      name="q"
+      value="{{ filters['q'] }}"
+      placeholder="Kitap adı, yazar, ISBN, raf kodu (ör. B-204) veya konu ara..."
+    >
+
+    <select name="category">
+      <option value="">Tüm Kategoriler</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if filters['category'] == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="sort">
+      <option value="newest" {% if filters['sort'] == 'newest' %}selected{% endif %}>En Yeniler</option>
+      <option value="popular" {% if filters['sort'] == 'popular' %}selected{% endif %}>En Çok Ödünç Alınanlar</option>
+      <option value="title" {% if filters['sort'] == 'title' %}selected{% endif %}>Alfabetik (A-Z)</option>
+      <option value="year_desc" {% if filters['sort'] == 'year_desc' %}selected{% endif %}>Yayın Yılı (Yeni-Eski)</option>
+    </select>
+
+    <label class="checkbox-pill">
+      <input type="checkbox" name="available" value="1" {% if filters['available'] %}checked{% endif %}>
+      Sadece Müsaitler
+    </label>
+
+    <div style="display:flex; gap:8px;">
+      <button type="submit" class="btn btn-primary">Ara</button>
+      {% if filters['q'] or filters['category'] or filters['available'] %}
+        <a href="/" class="btn btn-outline">Temizle</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+
+{% if recommendations and not filters['q'] and not filters['category'] %}
+  <section class="reco-box">
+    <div class="section-title">
+      <span>✨</span>
+      <span>
+        {% if current_user %}
+          Sizin İçin Akıllı Kitap Önerileri
+        {% else %}
+          Öne Çıkan &amp; Popüler Kitaplar
+        {% endif %}
+      </span>
+    </div>
+    <div class="reco-grid">
+      {% for rec in recommendations %}
+        <a href="/books/{{ rec['id'] }}" class="reco-card" style="text-decoration:none; color:inherit;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="badge badge-info">{{ rec['category'] }}</span>
+            <span style="font-size:0.78rem; color:var(--text-muted);">Raf {{ rec['shelf_code'] }}</span>
+          </div>
+          <strong style="font-size:0.96rem; color:var(--text);">{{ rec['title'] }}</strong>
+          <span style="font-size:0.84rem; color:var(--text-muted);">{{ rec['author'] }}</span>
+          <div style="margin-top:auto; padding-top:4px; display:flex; justify-content:space-between; font-size:0.78rem;">
+            {% if rec['available_copies'] > 0 %}
+              <span style="color:var(--success); font-weight:700;">● {{ rec['available_copies'] }} adet müsait</span>
+            {% else %}
+              <span style="color:var(--danger); font-weight:700;">● Stokta yok</span>
+            {% endif %}
+            <span style="color:var(--text-muted);">{{ rec['borrow_count'] }} ödünç</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+{% if books %}
+  <div class="books-grid">
+    {% for book in books %}
+      <article class="book-card">
+        <div class="book-cover" style="background: linear-gradient(135deg, {{ book['cover_color'] }} 0%, #0f172a 100%);">
+          <span class="book-cover-cat">{{ book['category'] }}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="book-cover-shelf">📍 Raf: {{ book['shelf_code'] }}</span>
+            <span class="book-cover-shelf">{{ book['publication_year'] }}</span>
+          </div>
+        </div>
+
+        <div class="book-body">
+          <h2 class="book-title">
+            <a href="/books/{{ book['id'] }}" style="color:inherit;">{{ book['title'] }}</a>
+          </h2>
+          <div class="book-author">{{ book['author'] }}</div>
+          <p class="book-desc" style="margin:0;">{{ book['description'] }}</p>
+
+          <div style="margin-top:auto; padding-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            {% if book['available_copies'] > 0 %}
+              <span class="badge badge-success">Müsait ({{ book['available_copies'] }}/{{ book['total_copies'] }})</span>
+            {% else %}
+              <span class="badge badge-danger">Tükendi (0/{{ book['total_copies'] }})</span>
+            {% endif %}
+
+            {% if book['id'] in user_book_statuses %}
+              {% if user_book_statuses[book['id']] == 'pending_borrow' %}
+                <span class="badge badge-warning">Onay Bekliyor</span>
+              {% elif user_book_statuses[book['id']] == 'borrowed' %}
+                <span class="badge badge-info">Sizde Ödünçte</span>
+              {% elif user_book_statuses[book['id']] == 'pending_return' %}
+                <span class="badge badge-warning">İade Onayı Bekliyor</span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="book-footer">
+          <span style="font-size:0.78rem; color:var(--text-muted);">{{ book['page_count'] }} sf • {{ book['borrow_count'] }} kez ödünç</span>
+          <a href="/books/{{ book['id'] }}" class="btn btn-sm btn-primary">İncele &amp; Talep Et</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:42px 20px;">
+    <h2 style="margin:0 0 8px;">Aramanızla eşleşen kitap bulunamadı</h2>
+    <p style="margin:0 0 16px; color:var(--text-muted);">Farklı bir anahtar kelime deneyebilir veya filtreleri temizleyebilirsiniz.</p>
+    <a href="/" class="btn btn-outline">Tüm Kitapları Göster</a>
+  </div>
+{% endif %}

@@ -1,0 +1,46 @@
+<div class="auth-wrapper">
+  <div class="card">
+    <h1 style="margin:0 0 6px; font-size:1.5rem;">Kütüphaneye Giriş</h1>
+    <p class="page-subtitle" style="margin-bottom:18px;">
+      Üye veya Yönetici (Admin) hesabınızla giriş yapın.
+    </p>
+
+    {% if error_message %}
+      <div class="alert alert-danger">{{ error_message }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="form-group">
+        <label for="identifier">Kullanıcı Adı veya E-posta</label>
+        <input type="text" id="identifier" name="identifier" value="{{ identifier }}" placeholder="ör. ayse veya admin" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Şifre</label>
+        <input type="password" id="password" name="password" placeholder="••••••" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Giriş Yap</button>
+    </form>
+
+    <p style="margin:16px 0 0; font-size:0.9rem; text-align:center; color:var(--text-muted);">
+      Hesabınız yok mu? <a href="/register"><strong>Hemen Kayıt Olun</strong></a>
+    </p>
+
+    <div class="demo-box">
+      <strong style="display:block; margin-bottom:6px;">Hızlı Test Hesapları:</strong>
+      <div class="demo-account-row">
+        <span><strong>Admin:</strong> <code>admin</code> / <code>admin123</code></span>
+        <button type="button" class="btn btn-sm btn-outline" data-demo-user="admin" data-demo-pass="admin123">Doldur</button>
+      </div>
+      <div class="demo-account-row">
+        <span><strong>Üye (Ayşe):</strong> <code>ayse</code> / <code>123456</code></span>
+        <button type="button" class="btn btn-sm btn-outline" data-demo-user="ayse" data-demo-pass="123456">Doldur</button>
+      </div>
+      <div class="demo-account-row">
+        <span><strong>Üye (Mehmet):</strong> <code>mehmet</code> / <code>123456</code></span>
+        <button type="button" class="btn btn-sm btn-outline" data-demo-user="mehmet" data-demo-pass="123456">Doldur</button>
+      </div>
+    </div>
+  </div>
+</div>

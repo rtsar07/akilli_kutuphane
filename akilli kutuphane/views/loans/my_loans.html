@@ -1,0 +1,168 @@
+<div class="page-header">
+  <div>
+    <h1>Kitaplarım &amp; Taleplerim</h1>
+    <p class="page-subtitle">
+      Ödünç aldığınız kitapları, yönetici onayı bekleyen taleplerinizi ve bildirimlerinizi buradan takip edin.
+    </p>
+  </div>
+  <a href="/" class="btn btn-primary">+ Yeni Kitap Ara</a>
+</div>
+
+{% if notifications %}
+  <section class="card" style="margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
+      <div class="section-title" style="margin:0;">🔔 Akıllı Bildirimler</div>
+      {% if unread_notifications > 0 %}
+        <form method="post" action="/notifications/read" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-sm btn-outline">Tümünü Okundu İşaretle</button>
+        </form>
+      {% endif %}
+    </div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      {% for n in notifications %}
+        <div class="alert alert-{{ n['level'] }}" style="margin:0; padding:10px 14px; opacity:{% if n['is_read'] %}0.72{% else %}1{% endif %};">
+          <div>
+            <strong>{{ n['title'] }}</strong> — {{ n['message'] }}
+            <div style="font-size:0.76rem; opacity:0.8; margin-top:2px;">{{ n['created_at'] }}</div>
+          </div>
+          {% if not n['is_read'] %}
+            <span class="badge badge-info">Yeni</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section style="margin-bottom:26px;">
+  <div class="section-title">📖 Üzerimdeki Kitaplar &amp; İade Süreci</div>
+  {% if active_loans %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kitap</th>
+            <th>Raf</th>
+            <th>Durum</th>
+            <th>Son Teslim Tarihi</th>
+            <th>İşlem</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in active_loans %}
+            <tr>
+              <td>
+                <a href="/books/{{ loan['book_id'] }}"><strong>{{ loan['book_title'] }}</strong></a>
+                <div style="font-size:0.82rem; color:var(--text-muted);">{{ loan['book_author'] }}</div>
+                {% if loan['admin_note'] %}
+                  <div style="font-size:0.78rem; color:var(--primary); margin-top:3px;">Yönetici Notu: {{ loan['admin_note'] }}</div>
+                {% endif %}
+              </td>
+              <td><code>{{ loan['shelf_code'] }}</code></td>
+              <td>
+                {% if loan['status'] == 'borrowed' %}
+                  <span class="badge badge-info">Ödünç Alındı</span>
+                {% else %}
+                  <span class="badge badge-warning">İade Onayı Bekliyor</span>
+                {% endif %}
+              </td>
+              <td>
+                <strong>{{ loan['due_date'] }}</strong>
+                {% if loan['is_overdue'] %}
+                  <div><span class="badge badge-danger">{{ abs(loan['days_delta']) }} gün gecikmiş!</span></div>
+                {% elif loan['days_delta'] is not None %}
+                  <div style="font-size:0.78rem; color:var(--text-muted);">{{ loan['days_delta'] }} gün kaldı</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if loan['status'] == 'borrowed' %}
+                  <form method="post" action="/loans/{{ loan['id'] }}/return" class="inline-row">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="text" name="user_note" placeholder="İade notu (opsiyonel)" style="max-width:170px;">
+                    <button type="submit" class="btn btn-sm btn-warning">İade Talebi Gönder</button>
+                  </form>
+                {% else %}
+                  <span style="font-size:0.84rem; color:var(--text-muted);">Yönetici onayı bekleniyor...</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card" style="color:var(--text-muted);">Şu anda üzerinizde ödünç alınmış kitap bulunmuyor.</div>
+  {% endif %}
+</section>
+
+<section style="margin-bottom:26px;">
+  <div class="section-title">⏳ Onay Bekleyen Ödünç Alma Taleplerim</div>
+  {% if pending_borrows %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kitap</th>
+            <th>Talep Tarihi</th>
+            <th>Notunuz</th>
+            <th>Durum</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in pending_borrows %}
+            <tr>
+              <td>
+                <a href="/books/{{ loan['book_id'] }}"><strong>{{ loan['book_title'] }}</strong></a>
+                <div style="font-size:0.82rem; color:var(--text-muted);">{{ loan['book_author'] }}</div>
+              </td>
+              <td>{{ loan['requested_at'] }}</td>
+              <td>{{ loan['user_note'] or '-' }}</td>
+              <td><span class="badge badge-warning">Admin Onayı Bekliyor</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card" style="color:var(--text-muted);">Bekleyen ödünç alma talebiniz yok.</div>
+  {% endif %}
+</section>
+
+<section>
+  <div class="section-title">🗂️ Geçmiş İşlemler</div>
+  {% if history_loans %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kitap</th>
+            <th>Talep Tarihi</th>
+            <th>Sonuç / İade Tarihi</th>
+            <th>Durum</th>
+            <th>Yönetici Notu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in history_loans %}
+            <tr>
+              <td><strong>{{ loan['book_title'] }}</strong></td>
+              <td>{{ loan['requested_at'] }}</td>
+              <td>{{ loan['returned_at'] or '-' }}</td>
+              <td>
+                {% if loan['status'] == 'returned' %}
+                  <span class="badge badge-success">İade Edildi</span>
+                {% else %}
+                  <span class="badge badge-danger">Reddedildi</span>
+                {% endif %}
+              </td>
+              <td>{{ loan['admin_note'] or '-' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="card" style="color:var(--text-muted);">Henüz tamamlanmış veya reddedilmiş bir işlem geçmişiniz yok.</div>
+  {% endif %}
+</section>
