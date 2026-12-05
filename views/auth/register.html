@@ -1,0 +1,45 @@
+<div class="auth-wrapper">
+  <div class="card">
+    <h1 style="margin:0 0 6px; font-size:1.5rem;">Yeni Üye Kaydı</h1>
+    <p class="page-subtitle" style="margin-bottom:18px;">
+      Kütüphane üyesi olarak kitap arayabilir, ödünç alma ve iade talepleri oluşturabilirsiniz.
+    </p>
+
+    {% if error_message %}
+      <div class="alert alert-danger">{{ error_message }}</div>
+    {% endif %}
+
+    <form method="post" action="/register" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="form-group">
+        <label for="full_name">Ad Soyad</label>
+        <input type="text" id="full_name" name="full_name" value="{{ form_data['full_name'] }}" placeholder="Ör. Zeynep Kaya" required>
+      </div>
+
+      <div class="form-group">
+        <label for="username">Kullanıcı Adı</label>
+        <input type="text" id="username" name="username" value="{{ form_data['username'] }}" placeholder="ör. zeynep_k" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-posta</label>
+        <input type="email" id="email" name="email" value="{{ form_data['email'] }}" placeholder="ornek@eposta.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Şifre (en az 6 karakter)</label>
+        <input type="password" id="password" name="password" placeholder="••••••" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password_confirm">Şifre Tekrar</label>
+        <input type="password" id="password_confirm" name="password_confirm" placeholder="••••••" required>
+      </div>
+
+      <button type="submit" class="btn btn-accent" style="width:100%;">Kayıt Ol</button>
+    </form>
+
+    <p style="margin:16px 0 0; font-size:0.9rem; text-align:center; color:var(--text-muted);">
+      Zaten üye misiniz? <a href="/login"><strong>Giriş Yapın</strong></a>
+    </p>
+  </div>
+</div>
